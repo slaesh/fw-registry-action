@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint upload.sh with shellcheck
+        run: shellcheck upload.sh
+
+      - name: Run integration tests
+        run: python3 -m pytest tests/

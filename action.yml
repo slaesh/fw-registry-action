@@ -1,0 +1,103 @@
+name: "fw-registry Firmware Upload"
+description: "Upload firmware artifacts and release metadata to fw-registry"
+
+inputs:
+  file:
+    description: "Path to firmware binary (.bin or .hex)"
+    required: true
+  device-class:
+    description: "Device class handle or ID (e.g. inwall-relay)"
+    required: true
+  version:
+    description: "SemVer version (e.g. 0.3.0 or 0.3.0-dev.1)"
+    required: true
+  token:
+    description: "Bearer token (upload or admin scope)"
+    required: true
+  url:
+    description: "Base URL of fw-registry server"
+    required: false
+    default: "http://srv.slae.sh:35982"
+  hardware-revision:
+    description: "Hardware revision handle or ID (optional)"
+    required: false
+    default: ""
+  channels:
+    description: "Comma-separated release channels (e.g. dev,beta)"
+    required: false
+    default: ""
+  format:
+    description: "Artifact format override (bin or hex)"
+    required: false
+    default: ""
+  version-code:
+    description: "Optional numeric version code"
+    required: false
+    default: ""
+  notes:
+    description: "Markdown release notes"
+    required: false
+    default: ""
+  release-url:
+    description: "Link to GitHub release / changelog"
+    required: false
+    default: ""
+  is-mandatory:
+    description: "Whether this update is mandatory (true/false)"
+    required: false
+    default: ""
+  min-required-version:
+    description: "Minimum installed SemVer required to install this release"
+    required: false
+    default: ""
+  force-skip-validation:
+    description: "Skip connector validation (requires admin token)"
+    required: false
+    default: "false"
+  dry-run:
+    description: "Use /api/v1/releases/inspect instead of uploading"
+    required: false
+    default: "false"
+  retries:
+    description: "Number of retries on 5xx / network errors"
+    required: false
+    default: "2"
+
+outputs:
+  release-id:
+    description: "Created release ID"
+    value: ${{ steps.upload.outputs.release-id }}
+  artifact-id:
+    description: "Created artifact ID"
+    value: ${{ steps.upload.outputs.artifact-id }}
+  sha256:
+    description: "SHA256 hash of uploaded artifact"
+    value: ${{ steps.upload.outputs.sha256 }}
+  http-code:
+    description: "HTTP status code returned by fw-registry"
+    value: ${{ steps.upload.outputs.http-code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Upload firmware to fw-registry
+      id: upload
+      shell: bash
+      env:
+        INPUT_FILE: ${{ inputs.file }}
+        INPUT_DEVICE_CLASS: ${{ inputs.device-class }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_HARDWARE_REVISION: ${{ inputs.hardware-revision }}
+        INPUT_CHANNELS: ${{ inputs.channels }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_VERSION_CODE: ${{ inputs.version-code }}
+        INPUT_NOTES: ${{ inputs.notes }}
+        INPUT_RELEASE_URL: ${{ inputs.release-url }}
+        INPUT_IS_MANDATORY: ${{ inputs.is-mandatory }}
+        INPUT_MIN_REQUIRED_VERSION: ${{ inputs.min-required-version }}
+        INPUT_FORCE_SKIP_VALIDATION: ${{ inputs.force-skip-validation }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+        INPUT_RETRIES: ${{ inputs.retries }}
+      run: "${{ github.action_path }}/upload.sh"
